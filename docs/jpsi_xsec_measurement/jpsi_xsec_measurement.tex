@@ -1,0 +1,566 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.0cm]{geometry}
+\usepackage{graphicx,amsmath,amssymb,booktabs,url,hyperref,float,caption,enumitem,multirow}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+\captionsetup{font=small}
+\setlist{itemsep=1pt,topsep=3pt}
+\newcommand{\Jpsi}{J/\psi}
+\newcommand{\Lum}{\mathcal{L}}
+\newcommand{\BR}{\mathcal{B}}
+\newcommand{\AB}{A_{\rm B}}
+\newcommand{\CRC}{C_{\rm RC}}
+\newcommand{\sobs}{\sigma_{\rm obs}}
+\newcommand{\sborn}{\sigma_{\rm Born}}
+\newcommand{\Yhat}{\widehat{Y}}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\title{Measurement of the near-threshold $J/\psi$ electroproduction cross section\\
+at CLAS12: data, Monte Carlo, and the road map\\
+from yields to the observed and the Born cross section}
+\author{V.~Kubarovsky\\ \small\texttt{exclurad\_py} note, branch \texttt{jpsi-xsec-measurement}}
+\date{3 December 2026 \quad(draft 1)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This note defines what has to be done to turn the CLAS12 RG-A $ep\to e'p'\Jpsi$,
+$\Jpsi\to e^+e^-$ yields into the published cross sections, using our own Monte Carlo
+(\code{exclurad\_py}, model \code{jpsi.vmd2026}) in place of the efficiency maps and the flat
+radiative factor $C_{\rm rad}=0.88\times0.85$ of the current analysis note of M.~Tenorio
+(27 October 2026, 58~pp, ``the AN'' below). It is built on three documents:
+the AN itself, our note \emph{Extracting the Born cross section for $ep\to e'p'\Jpsi$}
+(6 November 2026) and our report \emph{Radiative correction for near-threshold $\Jpsi$
+electroproduction at CLAS12} (28 October 2026). It lists (i) the four physics figures
+that will be published and their exact binning; (ii) the data sets and the Monte Carlo we hold;
+(iii) how the five run periods and the background-merging currents are combined;
+and (iv) the road map from data to the \emph{observed} cross section, the radiative
+correction $\CRC$, and the \emph{Born} cross section, in each bin, for both reaction topologies.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%=====================================================================
+\section{What will be published}
+%=====================================================================
+
+The AN has four physics figures that will go to the journal. All are for
+$4.15<W<4.50$~GeV and $Q^2\lesssim0.11$~GeV$^2$, with the scattered electron in the Forward
+Tagger (FT).
+
+\begin{table}[H]\centering\small
+\caption{The four physics figures of the AN and the tables that define them.}
+\label{tab:figs}
+\begin{tabular}{llll}\toprule
+Fig. & Observable & Abscissa & Bins \\\midrule
+37 & $d\sigma_{ep}/dW\,dQ^2$, two independent topologies & $W$ & Table 20 (Table 6 hard edges) \\
+38 & definition of the $Q^2$ bins in the $(W,Q^2)$ plane & --- & Table 21 \\
+39 & $d\sigma_{ep}/dW\,dQ^2$ at $W=4.20$--$4.35$~GeV & $Q^2$ & Tables 21, 23 \\
+40 & $\sigma_{\gamma^*}=d\sigma_{ep}/(\Gamma\,dW\,dQ^2)$, compared to photoproduction & $E_\gamma$ & Tables 24, 25 \\
+\bottomrule\end{tabular}
+\end{table}
+
+\subsection{Fig.~37: $d\sigma_{ep}/dW\,dQ^2$ versus $W$, two topologies}
+
+Three $W$ bins, AN Table~6: $4.15$--$4.29$, $4.29$--$4.40$, $4.40$--$4.48$~GeV.
+Inside each $W$ bin the AN integrates over a data-driven ``effective window'' (equivalent
+width, AN Eq.~29) clipped by the FT acceptance band (AN Eq.~30)
+\begin{equation}
+Q^2_{\rm lo}(W)=-0.0524\,W+0.245,\qquad Q^2_{\rm hi}(W)=-0.20\,W+0.944
+\qquad(W\ \text{in GeV},\ Q^2\ \text{in GeV}^2).
+\label{eq:band}
+\end{equation}
+The windows differ between topologies (AN Tables 13 and 17):
+
+\begin{table}[H]\centering\small
+\caption{Effective integration windows of the AN. $A_{\rm eff}$ is the band-clipped area in GeV$^3$.}
+\label{tab:eff}
+\begin{tabular}{c|ccc|ccc}\toprule
+& \multicolumn{3}{c|}{$e'e^+e^-$ (Table 13)} & \multicolumn{3}{c}{$e'e^+e^-p'$ (Table 17)}\\
+bin & $W$ (GeV) & $Q^2$ (GeV$^2$) & $A_{\rm eff}$ & $W$ (GeV) & $Q^2$ (GeV$^2$) & $A_{\rm eff}$ \\\midrule
+1 & 4.1813--4.2700 & 0.0253--0.0811 & 0.0049 & 4.2019--4.2560 & 0.0286--0.0711 & 0.0023\\
+2 & 4.3205--4.3911 & 0.0126--0.0620 & 0.0032 & 4.3203--4.3867 & 0.0182--0.0467 & 0.0019\\
+3 & 4.4214--4.5000 & 0.0100--0.0548 & 0.0031 & 4.4258--4.4874 & 0.0162--0.0433 & 0.0017\\
+\bottomrule\end{tabular}
+\end{table}
+
+\paragraph{The two topologies of Fig.~37.} The figure compares two \emph{mutually exclusive}
+samples (AN Sec.~9.2, Table~20):
+\begin{itemize}
+\item $e'e^+e^-$ with the recoil proton \emph{vetoed} (proton not reconstructed);
+\item $e'e^+e^-p'$ with the proton reconstructed.
+\end{itemize}
+The primary result of the AN (Table~15, Fig.~33) is the \emph{inclusive} three-track sample, which
+contains the four-track events; it must not be compared with the four-track sample as an
+independent check. All three samples are needed: the inclusive three-track one for the
+main result, the vetoed three-track and the four-track ones for the cross-check. Each is a
+separate selection with its own $\CRC$ and acceptance: the proton veto and the proton
+requirement act differently on radiative events (a hard production photon changes the
+recoil kinematics), so the correction is \emph{not} the same for the three samples.
+
+\subsection{Figs.~38 and 39: the $Q^2$ dependence}
+
+One $W$ range, $4.20<W<4.35$~GeV, and three $Q^2$ bins (AN Table~21):
+$0.020$--$0.040$, $0.040$--$0.060$, $0.060$--$0.110$~GeV$^2$, inclusive $e'e^+e^-$ topology.
+
+\paragraph{Boundaries of the scatter plot of Fig.~38.} The coloured regions are the
+rectangles $[4.20,4.35]\times[Q^2_{k},Q^2_{k+1}]$ clipped by the two FT lines of
+Eq.~(\ref{eq:band}); the ``diagonal lines'' in the caption are exactly those. The upper line
+cuts bin~3 above $W\approx4.17$ ($Q^2_{\rm hi}=0.110$ at $W=4.17$, $0.074$ at $W=4.35$); the lower line
+($0.025$ at $W=4.20$, $0.017$ at $W=4.35$) cuts bin~1. So bin~3 is a trapezoid, not a rectangle, and its
+$A_{\rm eff}=0.003$ is smaller than the full $dW\,dQ^2=0.005$ (Table~21).
+Figure~\ref{fig:bins} draws all of this.
+
+Two inconsistencies to be resolved with M.~Tenorio before we copy the bins:
+(a) the Fig.~38 caption says one range $W\in[4.20,4.35]$, while Table~21 lists
+effective $W$ windows $[4.246,4.304]$, $[4.173,4.304]$, $[4.192,4.285]$ --- the second starts below $4.20$;
+(b) Table~23 quotes $\langle W\rangle=4.275$, $4.238$, $4.239$, i.e.\ the three $Q^2$ points do not sit at a
+common $W$. The power-law fit of Fig.~39 ($n=3.16\pm1.75$) therefore mixes a $W$ variation of
+$\approx40$~MeV into the $Q^2$ slope, which near threshold is not small (the cross section
+triples between the first two $W$ bins of Fig.~37).
+
+\paragraph{Reporting abscissa.} Table~23 quotes the Lafferty--Wyatt point $Q^2_{\rm LW}$ (AN Eqs.~59--62) for
+$f\propto Q^{-n}$. This is right, and we keep it, but with the slope of $d\sigma_{ep}/dQ^2$ known to be dominated by the
+flux (Sec.~\ref{sec:sgamma}): the LW point depends only on the local power, which the flux fixes at $n\simeq2.0$.
+
+\subsection{Fig.~40: what the ``photoproduction cross section'' is}
+\label{sec:sgamma}
+
+The quantity on the ordinate of Fig.~40 is \emph{not} measured photoproduction. It is the virtual-photon
+cross section
+\begin{equation}
+\sigma_{\gamma^*}(i)=\frac{Y_i}{\Lum\,\BR\,\Gamma_i},\qquad
+\Gamma_i=\iint_{\rm bin\ i}\Gamma(W,Q^2)\,dW\,dQ^2
+\label{eq:sgamma}
+\end{equation}
+(AN Eqs.~54--55), i.e.\ the electroproduction cross section divided by the flux integrated over the same
+band-clipped region, $\sigma_{\gamma^*}=\sigma_T+\epsilon\,\sigma_L$. At $Q^2\to0$ it tends to $\sigma_\gamma$,
+and since $Q^2\le0.08$~GeV$^2\ll m_{J/\psi}^2$ the AN identifies it with real photoproduction and
+plots it against the CLAS12 photoproduction data (Chatagnon et al.). The abscissa is the
+\emph{equivalent real-photon energy} in the Hand convention,
+\begin{equation}
+E_\gamma = K_H=\frac{W^2-M_p^2}{2M_p},
+\label{eq:eg}
+\end{equation}
+which turns the $W$ edges of Table~\ref{tab:eff} into the $E_\gamma$ bins of AN Table~25:
+
+\begin{table}[H]\centering\small
+\caption{Fig.~40 bins. $E_\gamma$ from Eq.~(\ref{eq:eg}) applied to the effective $W$ window; our numbers
+in the last column. $\Gamma_i$: AN Table 24 against our integration of the Hand flux over the band-clipped
+window.}
+\label{tab:fig40}
+\begin{tabular}{cccccc}\toprule
+bin & $W$ window (GeV) & $E_\gamma$ AN Tab.~25 & $E_\gamma$ from Eq.~(\ref{eq:eg}) & $\Gamma_i$ AN Tab.~24 & $\Gamma_i$ ours \\\midrule
+1 & 4.1813--4.2700 & 8.83--9.26  & 8.848--9.247  & $6.050\times10^{-5}$ & $6.071\times10^{-5}$\\
+2 & 4.3205--4.3911 & 9.48--9.81  & 9.478--9.806  & $5.189\times10^{-5}$ & $5.201\times10^{-5}$\\
+3 & 4.4214--4.5000 & 9.93--10.33 & 9.948--10.322 & $6.452\times10^{-5}$ & $6.459\times10^{-5}$\\
+\bottomrule\end{tabular}
+\end{table}
+
+The integrated fluxes agree to 0.1--0.3~\%; the $E_\gamma$ edges of bins 1 and 3 differ from Eq.~(\ref{eq:eg})
+by 20~MeV (to be asked). Note that $\Gamma_i$ is \emph{dimensionless} ($\Gamma$ in GeV$^{-3}$ times an area in GeV$^3$);
+AN Table~24 labels it GeV$^{-3}$.
+
+\paragraph{The $Q^2$ dependence that reaches the photoproduction point.} The flux at fixed $W$ falls as
+$Q^{-2.01}$ over $0.02$--$0.12$~GeV$^2$ for every $W$ bin (Fig.~\ref{fig:flux}); the VMD form
+$\sigma_{\gamma^*}=\sigma_\gamma(W)(1+Q^2/m_{J/\psi}^2)^{-2}$ of our generator adds only $0.02$ to the power.
+A measured $d\sigma_{ep}/dQ^2\propto Q^{-n}$ therefore means $\sigma_{\gamma^*}\propto Q^{-(n-2)}$; the AN's
+$n=3.16\pm1.75$ gives $Q^{-1.2\pm1.8}$, consistent with a flat $\sigma_{\gamma^*}$. A power law cannot be
+extrapolated to $Q^2=0$; the form that can is $\sigma_\gamma(W)(1+Q^2/\Lambda^2)^{-2}$, and the present
+statistics do not constrain $\Lambda^2$. The \code{jpsi.diffrad\_vm} generator,
+superseded on 29 October, had put the AN's $n$ into $\sigma_T$ and counted the flux twice.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{bins_wq2.pdf}
+\caption{The $(W,Q^2)$ bins of the AN. Grey: FT band, Eq.~(\ref{eq:band}). Left: hard $W$ edges (dashed)
+and the effective windows of the $e'e^+e^-$ topology, AN Table~13 (Figs.~37, 40). Right: the three $Q^2$ bins at
+$W=4.20$--$4.35$~GeV clipped by the band, AN Table~21 (Figs.~38, 39).}
+\label{fig:bins}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{flux_vs_q2.pdf}
+\caption{Virtual-photon flux (Hand) at $E=10.6$~GeV for $W=4.10$--$4.50$~GeV. Middle: local power,
+$\Gamma\propto Q^{-n}$. Right: flux times the VMD $\sigma_{\gamma^*}$ of \code{jpsi.vmd2026}. Grey: FT range.}
+\label{fig:flux}
+\end{figure}
+
+%=====================================================================
+\section{The data}
+%=====================================================================
+
+RG-A, five run periods, two torus polarities, FT-tagged electron, both leptons in the Forward
+Detector. The numbers below are from the AN (Tables 1, 4, 9, 11) and from our measurement of the
+beam energy in M.~Tenorio's own files.
+
+\begin{table}[H]\centering\small
+\caption{Data sets. $Q$: QADB charge; $\Lum=1.30523\times10^{6}$~nb$^{-1}$/mC$\times Q$ (AN Eq.~50).
+Currents and charge fractions: AN Table~4.}
+\label{tab:data}
+\begin{tabular}{lcccccl}\toprule
+period & $E$ (GeV) & target $z$ (cm) & $Q$ (mC) & $\Lum$ (nb$^{-1}$) & \code{version} & currents (charge fraction) \\\midrule
+F18 in  & 10.6 & $-5.5$ \dots $-0.5$ & 35.0234 & $4.571\times10^7$ & $-18$ & 45 (0.74), 50 (0.10), 55~nA (0.16)\\
+F18 out & 10.6 & $-5.5$ \dots $-0.5$ & 32.7332 & $4.272\times10^7$ & $+18$ & 40 (0.64), 50~nA (0.36)\\
+S18 in  & 10.6 & $-4.44$ \dots $0.56$ & 69.5511 & $9.078\times10^7$ & $-28$ & 35 (0.08), 50~nA (0.92)\\
+S18 out & 10.6 & $-4.44$ \dots $0.56$ & 16.9145 & $2.208\times10^7$ & $+28$ & 45~nA (1.00)\\
+S19 in  & 10.2 & $-5.5$ \dots $-0.5$ & 47.7360 & $6.231\times10^7$ & $-19$ & 50~nA (1.00)\\\midrule
+total   &      &                     & 201.958 & $2.636\times10^8$ & & \\
+\bottomrule\end{tabular}
+\end{table}
+
+\paragraph{Where the data are.} M.~Tenorio's analysis ntuples, TTree \code{results}, 39 branches:
+\begin{itemize}
+\item our MD5-verified copy: \path{/Volumes/wd_14tb/volatile/clas12/Jpsi_data_Mariana},
+split by topology into \path{by_topology/{ee+e-,ee+e-p}/<period>.root};
+\item original on ifarm: \path{/volatile/clas12/mtenorio/AnalysisJpsi/root/Root_TMP/Data_Final/};
+\item her analysis code, read-only for us: \path{/Volumes/wd_14tb/jpsi_mariana_code_20261028/AnalysisJpsi}.
+\end{itemize}
+The period is in the \code{version} branch.
+
+\paragraph{Facts about these files that the road map depends on.}
+\begin{itemize}
+\item Angles are in radians. The FT fiducial radius is $r=\sqrt{x_{\rm FT}^2+y_{\rm FT}^2}$, \emph{not} the branch
+\code{radius\_FT} (a cluster-shape variable; cutting on it returns zero events).
+\item \code{invariantMass} already contains her photon recovery (FD photons within 0.7$^\circ$ of a lepton added).
+The same recovery must be run on the MC, or not used at all; our studies favour not using it
+(recovery overshoots when two or more photons are added).
+\item There is no run number and \code{beamCharge} is a cumulative scaler: $\Lum$ cannot be rebuilt from these files.
+We take $Q$ from the QADB, as the AN does (Table~\ref{tab:data}).
+\item The BDT lepton-PID cut is disabled for S18 in/out (\code{abs(version)==28}). The selection is therefore
+period-dependent, and the MC must follow the same rule period by period.
+\item Data window $2.95<M_{ee}<3.20$~GeV in the text, $2.946$--$3.246$ in her code. One must be chosen and
+applied identically to data and MC.
+\end{itemize}
+
+%=====================================================================
+\section{The Monte Carlo}
+%=====================================================================
+
+\subsection{The production set: \code{osg\_mariana\_lund}}
+
+Generated for this measurement, LUND only, on ifarm at \path{/volatile/clas12/vpk/osg_mariana_lund/}
+(and a byte-identical mirror \code{osg\_mariana/} built with the same cards and seeds).
+Model \code{jpsi.vmd2026\_pdet} (branch \code{jpsi-vmd}): $\sigma_T=\sigma_\gamma(W)\,(1+Q^2/m_{J/\psi}^2)^{-2}\times$
+dipole in $t$ with $m_g^2=1.78$~GeV$^2$, $\sigma_L/\sigma_T=0.4\,Q^2/m_{J/\psi}^2$; $\sigma_\gamma(W)$ fitted to GlueX and CLAS12
+photoproduction. Box: $y=0.76$--$0.99$, $W^2\le20.80$~GeV$^2$, $v_{\rm cut}=0$ (fully inclusive in the inelasticity),
+generation preset \code{iacc=jpsi}.
+
+\paragraph{Three pools, not nine.} A pool is one generator configuration (beam energy and target position);
+torus polarity and background current are invisible to the generator. So:
+
+\begin{table}[H]\centering\small
+\caption{Generator pools. Each pool holds 2000 files $\times$ 5000 events = $10^7$ events per arm.}
+\label{tab:pools}
+\begin{tabular}{llll}\toprule
+pool & $E$ (GeV) & vertex $z$ (cm) & serves \\\midrule
+\code{fa18} & 10.6 & $-5.5$ \dots $-0.5$  & F18 in, F18 out \\
+\code{sp18} & 10.6 & $-4.44$ \dots $0.56$ & S18 in, S18 out \\
+\code{sp19} & 10.2 & $-5.5$ \dots $-0.5$  & S19 in \\
+\bottomrule\end{tabular}
+\end{table}
+
+\paragraph{Three arms per pool.} They are independent event samples, not one sample with a flag:
+
+\begin{table}[H]\centering\small
+\caption{The arms. Card fields 4, 12, 18.}
+\label{tab:arms}
+\begin{tabular}{lccclp{0.3\textwidth}}\toprule
+arm & \code{iborn} & \code{idecay} & \code{itarg} & production radiation & use \\\midrule
+\code{rad}       & 0 & 2 & 1 & vertex + pre-vertex straggling & radiative MC, the data's twin \\
+\code{borndecay} & 1 & 2 & 0 & none & \textbf{the Born arm of this measurement} \\
+\code{born}      & 1 & 1 & 0 & none; no decay rad. & RC-method comparison only \\
+\bottomrule\end{tabular}
+\end{table}
+
+\code{borndecay} is the Born arm because the PDG branching ratio $\BR(\Jpsi\to e^+e^-)=(5.971\pm0.032)\,\%$ is the
+\emph{radiation-inclusive} width: decay radiation belongs to the final state that $\BR$ counts, must be present in
+both arms, and cancels in $\CRC$. Our decay-radiation model gives $14.38\pm0.06\,\%$ of decays with
+$E_\gamma>100$~MeV against the PDG $\Gamma_6/\Gamma_5=14.74\pm2.35\,\%$.
+
+\paragraph{Dataset slices.} Inside each pool, file ranges are assigned to (period, current) in proportion to the
+data's charge fractions (\code{cards/plan.txt}), and \code{link\_datasets.sh} links them into
+\path{<period>_<current>/<arm>/}:
+
+\begin{table}[H]\centering\small
+\caption{Dataset slices. Events per arm. Each slice goes through GEMC with the background file of its current.}
+\label{tab:slices}
+\begin{tabular}{lllrrl}\toprule
+directory & pool & current & files & events & fraction \\\midrule
+\code{f18in\_45nA}  & fa18 & 45 nA & 1480 & 7.4 M & 0.740\\
+\code{f18in\_50nA}  & fa18 & 50 nA &  200 & 1.0 M & 0.100\\
+\code{f18in\_55nA}  & fa18 & 55 nA &  320 & 1.6 M & 0.160\\
+\code{f18out\_40nA} & fa18 & 40 nA & 1280 & 6.4 M & 0.640\\
+\code{f18out\_50nA} & fa18 & 50 nA &  720 & 3.6 M & 0.360\\
+\code{s18in\_35nA}  & sp18 & 35 nA &  160 & 0.8 M & 0.080\\
+\code{s18in\_50nA}  & sp18 & 50 nA & 1840 & 9.2 M & 0.920\\
+\code{s18out\_45nA} & sp18 & 45 nA & 2000 & 10.0 M & 1.000\\
+\code{s19in\_50nA}  & sp19 & 50 nA & 2000 & 10.0 M & 1.000\\
+\bottomrule\end{tabular}
+\end{table}
+
+Inbending and outbending of one season share the same LUND files (VPK, 29 October): F18 out re-uses the
+\code{fa18} files of F18 in, S18 out those of S18 in. GEMC is run separately for each, so the reconstructed
+samples differ, but their statistical fluctuations at generator level are correlated.
+
+\paragraph{Normalisation.} $\sigma_{\rm nb}$ is in \path{prov/<pool>/<arm>/*.config.json}. After the fix of 30 October
+(\code{c10d09e}) it is the cross section of the events \emph{written} to LUND. The \code{osg\_mariana} mirror was built
+after the fix; the \code{osg\_mariana\_lund} sidecars were built before it and are corrected by
+\code{cards/fix\_sidecar\_sigma.py} --- check for the \code{written} key in every sidecar before use. The
+generator applies no branching ratio: $\BR$ enters once, by hand.
+
+\paragraph{Status.} The nine slices of all three arms were submitted to GEMC + reconstruction on OSG by
+M.~Tenorio (late November); individual jobs needed resubmission. The reconstructed output is the input
+of everything in Sec.~\ref{sec:road}. Its completeness per slice must be verified (file count $\times$ 5000 against
+Table~\ref{tab:slices}) before anything is summed.
+
+\subsection{Other samples}
+\begin{itemize}
+\item \code{prod\_jpsi\_f18in\_20261009}: F18 only, \code{rad} and \code{born} (no \code{borndecay}), GEMC 5.14, superseded
+model \code{jpsi.diffrad\_vm}. Used for the RC-method report. For validation of the chain only, not for the
+cross section.
+\item M.~Tenorio's own signal MC (AN Table~4): $\approx12$~M events per period, no production radiation,
+used for her efficiency maps. Not used here; it is what our \code{borndecay} arm replaces, with decay radiation
+simulated rather than assumed.
+\item GRAPE Bethe--Heitler samples (AN Tables 8--10): used in the AN for the BH normalisation check
+$C_{\rm GRAPE}$. Not replaced by anything of ours.
+\end{itemize}
+
+%=====================================================================
+\section{Combining run periods and background currents}
+\label{sec:combine}
+%=====================================================================
+
+\subsection{Background currents inside one period: just add the MC}
+
+Let a period $d$ have charge fractions $f_{dc}$ at currents $c$, $\sum_c f_{dc}=1$, and let its MC slices hold
+$N_{dc}$ generated events of one arm with per-event weight $w=\sigma_{\rm nb}/N$ (the same pool, so the same $\sigma_{\rm nb}$).
+The data of period $d$ at current $c$ correspond to luminosity $f_{dc}\Lum_d$, so the yield expected in bin $i$ is
+\begin{equation}
+\Yhat_d(i)=\BR\sum_c f_{dc}\Lum_d\,\frac{\sigma_{\rm nb}}{N_{dc}}\,n_{dc}(i),
+\end{equation}
+with $n_{dc}(i)$ the reconstructed MC events of slice $(d,c)$ in bin $i$ after all cuts. The slices were made with
+$N_{dc}=f_{dc}N_d$ exactly (Table~\ref{tab:slices}), so $f_{dc}/N_{dc}=1/N_d$ and
+\begin{equation}
+\boxed{\;\Yhat_d(i)=\BR\,\Lum_d\,\frac{\sigma_{\rm nb}}{N_d}\,n_d(i),\qquad n_d(i)=\sum_c n_{dc}(i).\;}
+\label{eq:period}
+\end{equation}
+\textbf{Within a period the background slices are simply added}, because their sizes already reproduce the beam-current
+mix of the data. This is VPK's statement, and it is exact under that one condition. If a slice is incomplete
+(failed jobs), the condition breaks: then each slice must be weighted by $f_{dc}N_d/N_{dc}$ with $N_{dc}$ the
+events actually reconstructed-and-processed, or the slice must be completed first.
+
+\subsection{Across periods: weight by luminosity, never add MC directly}
+
+Each period has its own $\Lum_d$, while every MC period has the same $N_d=10^7$. S18 in has $\Lum=9.1\times10^7$~nb$^{-1}$,
+S18 out $2.2\times10^7$: adding their MC directly would weight S18 out four times too much. The expected yield of the
+combined data is the luminosity-weighted sum of Eq.~(\ref{eq:period}),
+\begin{equation}
+\boxed{\;N(i)=\sum_d N_d(i),\qquad
+\Yhat(i)=\BR\sum_d \Lum_d\,w_d\,n_d(i),\qquad w_d=\frac{\sigma_{{\rm nb},d}}{N_d}.\;}
+\label{eq:combine}
+\end{equation}
+$w_d$ is per pool: \code{fa18} and \code{sp18} have different target positions, \code{sp19} a different beam energy
+and therefore a different $\sigma_{\rm nb}$. This is the MC counterpart of the AN's charge-weighted efficiency (AN Eq.~38),
+with one difference: the AN weights with $Q_d$ only, which is correct when all periods see the same cross section.
+At 10.2~GeV they do not (Sec.~\ref{sec:energy}); Eq.~(\ref{eq:combine}) carries the cross-section difference
+automatically through $w_d$.
+
+Equivalently, each period can be analysed alone and the results combined by inverse variance. With
+$\approx$30--70 signal events per bin in total, per-period yields are of a few events; summing the data first
+(Eq.~\ref{eq:combine}) is the better estimator and is what we recommend. The per-period analysis is a consistency check.
+
+\subsection{The two beam energies}
+\label{sec:energy}
+
+S19 runs at 10.2~GeV. In a fixed $(W,Q^2)$ bin the virtual-photon cross section $\sigma_{\gamma^*}=\sigma_T+\epsilon\sigma_L$
+does not depend on the beam energy except through $\epsilon$ (and $\sigma_L/\sigma_T\le0.4\,Q^2/m^2_{J/\psi}<0.005$ here), but
+the flux, and therefore $d\sigma_{ep}/dW\,dQ^2$, does. Hence:
+\begin{itemize}
+\item \textbf{Fig.~40} ($\sigma_{\gamma^*}$): combine all five periods. The model factor of the road map is taken
+as $\sigma_{\gamma^*}$, which is energy-independent.
+\item \textbf{Figs.~37, 39} ($d\sigma_{ep}/dW\,dQ^2$): quote at $E=10.6$~GeV. Either use the four 10.6~GeV periods
+only, or include S19 and multiply the model factor by the per-period flux, which Eq.~(\ref{eq:combine}) does for free
+($\sigma_{{\rm nb},d}$ already contains it); the result is then a cross section at the luminosity-weighted mixture of
+energies and must be converted to 10.6~GeV by the flux ratio $\Gamma_i(10.6)/\Gamma_i(\text{mix})$, which is exact QED.
+We recommend the first option for the figure and the second as a check.
+\end{itemize}
+Our sample \code{sp19} also does not fill the box well at 10.2~GeV ($y_{\rm min}=0.76$ proposes below threshold; about
+15~\% of trials are wasted). That costs speed, not correctness.
+
+%=====================================================================
+\section{Road map: from data to the observed and the Born cross section}
+\label{sec:road}
+%=====================================================================
+
+\subsection{Definitions, per bin $i$}
+
+Topology $T\in\{e'e^+e^-$ inclusive, $e'e^+e^-$ proton-vetoed, $e'e^+e^-p'\}$; each topology is a separate set of
+bins with its own numbers. $\Delta_i$ is the band-clipped area of bin $i$ (exact polygon, the same for data and MC).
+
+\begin{tabular}{@{}p{0.2\textwidth}p{0.75\textwidth}@{}}
+$N(i)$ & data signal yield in bin $i$, summed over periods (Sec.~\ref{sec:combine}), background subtracted\\
+$n^{\rm rad}_d(i)$ & reconstructed \code{rad} MC events in bin $i$ after the \emph{same} cuts, period $d$\\
+$n^{\rm B}_d(i)$ & reconstructed \code{borndecay} MC events in bin $i$ after the same cuts\\
+$m^{\rm B}_d(i)$ & \emph{generated} \code{borndecay} events whose \emph{true} $(W,Q^2)$ is in bin $i$, no cuts\\
+$w^{a}_d$ & $\sigma_{\rm nb}(a,d)/N^{a}_d$, nb per generated event, arm $a$, pool of period $d$\\
+$\Lum=\sum_d\Lum_d$ & total luminosity\\
+$C_{\rm eff}$ & data/MC efficiency scale factors not in GEMC (FT electron, lepton BDT, \dots)\\
+\end{tabular}
+
+Expected (luminosity-weighted) MC yields:
+\begin{equation}
+\Yhat^{\rm rad}(i)=\BR\,C_{\rm eff}\sum_d\Lum_d\,w^{\rm rad}_d\,n^{\rm rad}_d(i),\quad
+\Yhat^{\rm B}(i)=\BR\,C_{\rm eff}\sum_d\Lum_d\,w^{\rm B}_d\,n^{\rm B}_d(i),\quad
+M^{\rm B}(i)=\BR\sum_d\Lum_d\,w^{\rm B}_d\,m^{\rm B}_d(i).
+\end{equation}
+
+\subsection{The three quantities}
+
+\paragraph{Born acceptance} (detector, cuts, M$_{ee}$ window, decay radiation; no production radiation):
+\begin{equation}
+\AB(i)=\frac{\Yhat^{\rm B}(i)}{M^{\rm B}(i)} .
+\end{equation}
+
+\paragraph{Observed cross section} --- the data corrected for acceptance only; radiation still in:
+\begin{equation}
+\boxed{\;\frac{d\sobs}{dW\,dQ^2}(i)=\frac{N(i)}{\Lum\,\BR\,\AB(i)\,\Delta_i}\;}
+\label{eq:obs}
+\end{equation}
+
+\paragraph{Radiative correction} --- the ratio of the radiative to the Born expectation after identical
+reconstruction and cuts:
+\begin{equation}
+\boxed{\;\CRC(i)=\frac{\Yhat^{\rm rad}(i)}{\Yhat^{\rm B}(i)}
+=\frac{\sum_d\Lum_d\,w^{\rm rad}_d\,n^{\rm rad}_d(i)}{\sum_d\Lum_d\,w^{\rm B}_d\,n^{\rm B}_d(i)}\;}
+\label{eq:crc}
+\end{equation}
+$\CRC$ is the whole correction for vertex radiation and pre-vertex straggling, \emph{under the actual cuts}: it
+contains the exclusivity window, the $M_{ee}$ window and the detector response to radiating leptons. It replaces the
+AN's $C_{\rm rad}=0.88\times0.85$, and it is a number per bin and per topology. Decay radiation cancels in it.
+
+\paragraph{Born cross section}
+\begin{equation}
+\boxed{\;\frac{d\sborn}{dW\,dQ^2}(i)=\frac{1}{\CRC(i)}\,\frac{d\sobs}{dW\,dQ^2}(i)
+=\underbrace{\frac{N(i)}{\Yhat^{\rm rad}(i)}}_{R_i}\times
+\underbrace{\frac{M^{\rm B}(i)}{\Lum\,\BR\,\Delta_i}}_{\text{model Born, bin-averaged}}\;}
+\label{eq:born}
+\end{equation}
+The second form is the one to compute (``Form A'' of our Born note): the data divided by the radiative MC
+expectation, times the model's bin-averaged Born cross section. $\Yhat^{\rm B}$ cancels in it identically, and so does any
+error in the model normalisation. We verified the identity numerically on the F18 samples on 13 November
+(two-step and one-step agree to $10^{-16}$ in a bin). The first form gives the two numbers that are reported:
+$\sobs$ and $\CRC$.
+
+\paragraph{Virtual-photon cross section (Fig.~40).}
+\begin{equation}
+\sigma_{\gamma^*}(i)=\frac{1}{\Gamma_i}\iint_i\frac{d\sborn}{dW\,dQ^2}\,dW\,dQ^2
+=\frac{\Delta_i}{\Gamma_i}\,\frac{d\sborn}{dW\,dQ^2}(i),
+\end{equation}
+with $\Gamma_i$ the Hand flux integrated over the same polygon (Table~\ref{tab:fig40}). Quote the convention; Gilman
+($K=|\vec q|$) moves the number by up to $0.6\,\%$ here.
+
+\subsection{Steps}
+
+\begin{enumerate}[label=\textbf{\arabic*.}]
+\item \textbf{One selection, one code.} Write the cut list once and run it on the data and on both MC arms of every
+slice: FT electron and fiducial $r$, $\nu$, lepton PID (with the period-dependent BDT rule), $|p|$ cuts
+(momentum, not energy), vertex, timing, topology (inclusive / proton-vetoed / proton-required), $\Delta p_z$,
+exclusivity window, $M_{ee}$ window. M.~Tenorio's chain has already been run on our GEMC once
+(\code{/volatile/clas12/vpk/mariana\_chain}); its MC-mode cuts differ from her data cuts in three places
+(positron score 0.1 vs 0.05, $r<16$ vs $15.75$, no $\theta$ cut). They must be made identical.
+\item \textbf{Fixed bins.} Use the hard $W$ (Table~6) and $Q^2$ (Table~21) edges clipped by the band
+Eq.~(\ref{eq:band}), not the data-driven equivalent widths: those depend on the data and cannot be reproduced on
+the generated MC. Bin the data and the reconstructed MC in reconstructed $(W,Q^2)$; bin $m^{\rm B}$ in true
+$(W,Q^2)$. Migration is then inside $\CRC$ and $\AB$.
+\item \textbf{Exclusivity window from the MC, not from data.} The AN centres the MX window per bin on a
+Gaussian fit to the data; whatever rule is used, the \emph{same numerical window} goes into the MC, else $\CRC$ is
+undefined. Variations of the window are the main $\CRC$ systematic.
+\item \textbf{Signal yield $N(i)$.} Count in the $M_{ee}$ window and subtract the background from a fit to the
+continuum (exponential, or the GRAPE shape). Do not fit a free Gaussian width: it absorbs the radiative tail.
+Our pseudo-data study at M.~Tenorio's statistics prefers window counting with exponential sidebands; her
+average of fit and count deviated by $-13$ to $+19\,\%$.
+\item \textbf{MC counts.} For each period sum the background slices (Eq.~\ref{eq:period}); check that every slice is
+complete. Form $\Yhat^{\rm rad}$, $\Yhat^{\rm B}$, $M^{\rm B}$ with Eq.~(\ref{eq:combine}).
+\item \textbf{Report $\AB$, $\sobs$, $\CRC$} per bin and topology, Eqs.~(\ref{eq:obs}),~(\ref{eq:crc}).
+Sanity: $\CRC<1$, smooth in $W$, falling towards threshold where the cross section rises fastest.
+\item \textbf{Born cross section} by Eq.~(\ref{eq:born}), then $\sigma_{\gamma^*}$.
+\item \textbf{Iterate.} Reweight both MC arms event by event by $\sborn^{\rm meas}/\sborn^{\rm model}$ as a function of
+$W$ (and $Q^2$), recompute, repeat until stable (2--3 passes). Only the model shape inside and around the bin
+survives in the result; its dominant freedom is the near-threshold rise of $\sigma_\gamma(W)$, $\approx1\,\%$ on $\CRC$.
+\item \textbf{Bin centring.} Quote $d\sigma/dW\,dQ^2$ as the bin average, at the Lafferty--Wyatt abscissa of the
+converged model; quote $\sigma_{\gamma^*}$ at $E_\gamma$ from Eq.~(\ref{eq:eg}) at the flux-weighted $W$.
+\end{enumerate}
+
+\subsection{Correction factors: what is kept and what is replaced}
+
+\begin{table}[H]\centering\small
+\caption{AN Eq.~57 against this road map.}
+\label{tab:factors}
+\begin{tabular}{lll}\toprule
+AN factor & value in AN & here \\\midrule
+efficiency maps $\eta$ & her signal MC, $(W,Q^2)$ maps & $\AB(i)$ from \code{borndecay} through GEMC\\
+$C_{\rm rad}$ & $0.88\times0.85=0.75$, flat & $\CRC(i)$, Eq.~(\ref{eq:crc}), per bin and topology\\
+$\BR$ & 0.0594 & 0.05971 (PDG 2025): $+0.5\,\%$ on $\sigma$\\
+$C_{\rm PID}=C_{\rm FT}C_{\rm LeptonID}$ & $0.94\times1.053=0.990$ & kept, in $C_{\rm eff}$ \\
+$C_{\rm GRAPE}$ & $0.85\pm0.10$ & to be discussed: an overall data/MC efficiency\\
+ & & from Bethe--Heitler; must not double-count $C_{\rm PID}$\\
+$\Delta Q^2\,\Delta W\,f_v$ & data-driven width & $\Delta_i$, exact polygon area\\
+\bottomrule\end{tabular}
+\end{table}
+
+For orientation, our RC-method report found, with M.~Tenorio's selection on the F18 sample, $\CRC=0.76$--$0.78$
+in her three $W$ bins (inclusive three-track) with the \code{born} arm as denominator. With \code{borndecay} as the
+denominator the decay radiation cancels and $\CRC$ moves closer to 1. A flat 0.75 is not supported: in her own chain on
+our MC we found $0.80/0.76/0.62$ by $W$ bin.
+
+\subsection{Statistical errors}
+\begin{equation}
+\left(\frac{\delta\sborn}{\sborn}\right)^2=\left(\frac{\delta N}{N}\right)^2+\frac{\sum_d(\Lum_dw^{\rm rad}_d)^2n^{\rm rad}_d}{\big(\sum_d\Lum_dw^{\rm rad}_dn^{\rm rad}_d\big)^2}
++\left(\frac{\delta M^{\rm B}}{M^{\rm B}}\right)^2,
+\end{equation}
+$\delta N$ including the background subtraction. $\AB$ and $\CRC$ carry the \code{borndecay} statistics, which cancel in
+their product. The F18 in/out (and S18 in/out) MC terms are correlated at generator level.
+
+%=====================================================================
+\section{Cross-checks and systematics}
+%=====================================================================
+\begin{itemize}
+\item \textbf{Closure.} Treat the \code{rad} MC of one period as data: the chain must return the model's Born cross
+section exactly in every bin. Split the \code{rad} sample in halves for a statistical closure.
+\item \textbf{Topologies.} Proton-vetoed $e'e^+e^-$ and $e'e^+e^-p'$ are independent; their Born cross sections must agree.
+\item \textbf{Periods.} Each period alone, and inbending against outbending, must agree within errors.
+\item \textbf{RC by two methods.} $\CRC$ from Eq.~(\ref{eq:crc}) against the analytic \code{rc\_factor} with the
+effective $v_{\rm cut}$ (RC-method report: 4--6~\% difference with nominal cuts, explained by the radiator, the decay-photon
+cut and the detector response).
+\item \textbf{Systematics:} exclusivity window ($\CRC$ moves), $M_{ee}$ window and background shape, model shape
+(iteration spread, $\approx1\,\%$), MC statistics, $C_{\rm eff}$, luminosity, $\BR$ (0.54~\%), bin centring.
+\end{itemize}
+
+%=====================================================================
+\section{Open items}
+%=====================================================================
+\begin{enumerate}
+\item Status of the OSG GEMC output: per slice and arm, file counts, and the background file used.
+\item The final cut list, including how the MX window is set per bin, to be agreed with M.~Tenorio and applied to the MC
+by the same code.
+\item The fixed bins: hard edges plus band (our proposal) or her effective windows.
+\item The Fig.~38 / Table~21 $W$ range and the $\langle W\rangle$ spread of Table~23.
+\item $E_\gamma$ edges of AN Table~25 (20~MeV off Eq.~\ref{eq:eg} in bins 1 and 3); units of AN Table~24.
+\item The meaning of $C_{\rm GRAPE}$ relative to $C_{\rm PID}$, and whether it stays.
+\item $\BR$: 0.0594 in the AN, 0.05971 PDG.
+\item Photon recovery in \code{invariantMass}: either run it on the MC or remove it from the data.
+\end{enumerate}
+
+\section*{References}
+\begin{enumerate}[label={[\arabic*]}]
+\item M.~Tenorio, \emph{$J/\psi$ electroproduction with CLAS12}, analysis note, version of 27 October 2026, 58~pp.
+\item \emph{Extracting the Born cross section for $ep\to e'p'J/\psi$ at CLAS12}, \code{exclurad\_py} note,
+6 November 2026 (\code{docs/born\_xsec\_jpsi/}).
+\item \emph{Radiative correction for near-threshold $J/\psi$ electroproduction at CLAS12: GEMC rad/Born Monte Carlo against
+the analytic rc\_factor}, 28 October 2026 (\code{docs/rc\_method\_jpsi/}).
+\item I.~Akushevich, Eur.\ Phys.\ J.\ C \textbf{8}, 457 (1999).
+\item S.~Adhikari \emph{et al.} (GlueX), Phys.\ Rev.\ C \textbf{108}, 025201 (2023).
+\end{enumerate}
+
+\end{document}
