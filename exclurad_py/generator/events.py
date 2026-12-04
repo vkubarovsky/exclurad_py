@@ -693,9 +693,8 @@ class Generator:
                         phs = edges["phi"][l] + u[:, 3] * np.diff(edges["phi"])[l]
                         best = 0.0
                         for Q2, W2, t, ph in zip(Q2s, W2s, ts_, phs):
-                            b = self._born(Q2, W2, t, ph, h)
-                            if b is not None and np.isfinite(b):
-                                best = max(best, abs(b))
+                            best = max(best, self._proposal_born_envelope(
+                                Q2, W2, t, ph))
                         M[i, j, k, l] = best
         M *= eta_hi * self.safety
         tot = M.sum()
@@ -711,6 +710,25 @@ class Generator:
                         cdf=_cell_cdf(M, edges), Mtot=M,
                         eta_hi=eta_hi)
         return self
+
+    def _proposal_born_envelope(self, Q2, W2, t, phi):
+        """Largest Born proposal weight among helicities this run can emit.
+
+        ``ihel = 0`` draws the beam helicity independently for every event.
+        Building its stage-1 majorant at ``h = +1`` alone is unsafe for a
+        polarized target: the opposite beam/target combination can have the
+        larger Born cross section.  A finite calibration pass cannot repair
+        cells it never visits, so the envelope has to be present in the
+        initial per-cell construction.
+        """
+        helicities = ((-1, +1) if self.helicity == 0
+                      else (self.helicity,))
+        best = 0.0
+        for helicity in helicities:
+            born = self._born(Q2, W2, t, phi, helicity)
+            if born is not None and np.isfinite(born):
+                best = max(best, abs(born))
+        return best
 
     def _maj_key(self, eta_hi):
         return dict(model=self.sf.name, Ebeam=self.Ebeam, box=self.box.as_dict(),
