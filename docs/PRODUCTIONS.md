@@ -389,6 +389,39 @@ the detected neutron.
   kinematics are reconstructed at the nominal beam energy — which is what a
   detector sees.
 
+### What the pre-vertex radiator is, and is not
+
+With `itarg=1` a beam electron radiates while crossing the target material it
+has already traversed when it reaches the vertex:
+
+> bt = (4/3)·(vz − vzmin)/X₀
+
+The radiation length comes from the run card. `target` names the material and
+`target_X0` optionally states X₀ in cm; an explicit `target_X0` wins and
+`target` is then only a label. Cards that set neither get LH2 at 890.4 cm,
+which is the value the code used unconditionally before these fields existed,
+so older cards reproduce exactly.
+
+| target | X₀ (cm) | where from |
+|---|---|---|
+| `LH2` | 890.4 | `core.constants.X0_CM` |
+| `LD2` | 769.1 | `core.constants.X0_CM` |
+| anything else | — | **must** be given as `target_X0` |
+
+A composite target — NH₃ or ND₃ beads in liquid helium — has no X₀ that
+belongs in a table of constants: the effective value depends on the packing
+fraction, the helium fraction and the cell geometry of the particular run.
+Such a target states its own number in the card, with the arithmetic in a
+comment beside it. An unknown material with no `target_X0` is an error, not a
+fall back to hydrogen.
+
+**Not modelled, for any target: the cell windows and the upstream liquid
+helium.** Only the target material between `vzmin` and the vertex radiates.
+For LH2 and LD2 the windows are thin against the cell and the omission is
+small; for a polarised target in a helium bath it is not obviously small, and
+nobody has estimated it. If that matters for an analysis, it has to be added —
+this section is the record that it is missing.
+
 ---
 
 ## 2026-09-24 — `rga_fa18_inb` — first two-stage GEMC attempt

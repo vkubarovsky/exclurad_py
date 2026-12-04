@@ -172,6 +172,8 @@ def run_parallel(card_path, jobs, date=None, verbose=True):
                        cuts=dict(y=cfg["y"], xB=cfg["xB"], iacc=cfg["iacc"],
                                  theta_e=cfg.get("theta_e", (0.0, 180.0))),
                        itarg=cfg["itarg"], vz=cfg["vz"],
+                       target=cfg.get("target", "LH2"),
+                       target_X0=cfg.get("target_X0", 0.0),
                        fermi=cfg.get("fermi", "none"),
                        fermi_m_star_min=cfg.get("fermi_mstar_min", 0.30),
                        v_min=cfg["vmin"] or None,
@@ -263,6 +265,8 @@ def run(card_path, date=None, verbose=True, _part=None):
                   cuts=dict(y=cfg["y"], xB=cfg["xB"], iacc=cfg["iacc"],
                                  theta_e=cfg.get("theta_e", (0.0, 180.0))),
                   itarg=cfg["itarg"], vz=cfg["vz"],
+                  target=cfg.get("target", "LH2"),
+                  target_X0=cfg.get("target_X0", 0.0),
                   fermi=cfg.get("fermi", "none"),
                   fermi_m_star_min=cfg.get("fermi_mstar_min", 0.30),
                   decay_fsr=(cfg["idecay"] == 2),
@@ -391,6 +395,17 @@ def run(card_path, date=None, verbose=True, _part=None):
                               fermi=cfg.get("fermi", "none"),
                               fermi_wavefunction=(
                                   _FERMI_WF.get(cfg.get("fermi", "none"))),
+                              # The radiator material, and the NUMBER it
+                              # resolved to.  Record both: the card can be
+                              # edited after the run, and a label alone
+                              # ("NH3") does not say what was integrated.
+                              # X0_source is "table LD2" or "card", so a
+                              # reader can tell a tabulated constant from a
+                              # value somebody typed for one campaign.
+                              target_material=g.target,
+                              target_X0_cm=(g.X0_cm if cfg["itarg"] else None),
+                              target_X0_source=(g.X0_source if cfg["itarg"]
+                                                else "radiator off"),
                               # the machine is provenance: once files are merged
                               # across hosts only the header can still say
                               host=socket.gethostname().split(".")[0],
