@@ -46,7 +46,7 @@ pi0n.amp2609                       ! model  pi0 off the neutron, same vintage as
 none                               ! iacc   no generator-level acceptance; GEMC does that
 1.0d-4                             ! vmin   soft/hard split (GeV^2)
 1                                  ! itarg  pre-vertex external radiator ON (aao lacks it; keep the difference visible)
--5.5 -0.5                          ! vertex z range, cm -- 5 cm LH2 cell centred at -3 cm (rga_fall2018, rga_spring2019 gcards: BEAM_V -3, SPREAD_V 2.5; official aao MC uses this range)
+-5.5 -0.5                          ! vertex z range, cm -- 5 cm LD2 cell centred at -3 cm (rgb_spring2019, rgb_fall2019 gcards: BEAM_V -3, SPREAD_V 2.5; official aao MC uses this range)
 0.0                                ! ptarg  unpolarised target
 none                               ! fermi   deuteron target: none | av18
 0.0 180.0                          ! theta_e  full range -- written out so `target` lands in its own slot
