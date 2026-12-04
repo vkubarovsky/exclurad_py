@@ -49,3 +49,11 @@ none                               ! iacc   no generator-level acceptance; GEMC 
 -5.5 -0.5                          ! vertex z range, cm -- 5 cm LH2 cell centred at -3 cm (rga_fall2018, rga_spring2019 gcards: BEAM_V -3, SPREAD_V 2.5; official aao MC uses this range)
 0.0                                ! ptarg  unpolarised target
 none                               ! fermi   deuteron target: none | av18
+0.0 180.0                          ! theta_e  full range -- written out so `target` lands in its own slot
+0.30                               ! fermi_mstar_min  m* floor (GeV), the default for pi0/eta
+LD2                                ! target  LIQUID DEUTERIUM.  RG-B is a deuterium target and itarg=1 above
+                                   !         puts a pre-vertex radiator in it.  Until 2026-12 the radiator
+                                   !         divided by a hardcoded 890.4 cm (LH2) for every target, so bt
+                                   !         here was 890.4/769.1 = 1.158 times too small -- 13.6% of the
+                                   !         pre-vertex energy loss, missing.  Samples generated from this
+                                   !         card before that date carry the error.
