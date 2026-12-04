@@ -69,14 +69,16 @@ from datetime import date as _date
 import numpy as np
 _trapz = getattr(np, "trapezoid", None) or getattr(np, "trapz")
 
-from ..core.constants import M_P, M_N
+from ..core.constants import M_P, M_N, X0_CM
 from .. import models
 from .decay import DECAY, decay_two_body, decay_meson
 from .fermi import CONFIG, FermiSampler, split_deuteron, M_D
 from .frames import boost_matrix
 from .lund import PID, CHANNEL_PID, DECAY_PID
 
-X0_CM = {"LH2": 890.4, "LD2": 769.1}
+# X0_CM now lives in core.constants, so the electroproduction radiator in
+# events.py reads the same table.  Re-exported here: photo.py had it first
+# and callers import it from this module.
 
 
 # --------------------------------------------------------------------------- #
