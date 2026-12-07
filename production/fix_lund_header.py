@@ -25,6 +25,7 @@ an interrupted run leaves no half-written LUND.
 import glob
 import os
 import re
+import stat
 import sys
 import tempfile
 
@@ -57,6 +58,7 @@ def fix(path, dry=False):
         return 0, 0, "no run.ptarg"
     n_hdr = n_chg = 0
     d = os.path.dirname(path)
+    mode = stat.S_IMODE(os.stat(path).st_mode)
     fd, tmp = tempfile.mkstemp(dir=d, suffix=".tmp")
     os.close(fd)
     try:
@@ -76,6 +78,10 @@ def fix(path, dry=False):
         if dry or n_chg == 0:
             os.unlink(tmp)
         else:
+            # mkstemp makes the temp 0600 and ignores the umask, and a rename
+            # carries the SOURCE's permissions -- without this the rewrite
+            # silently turns a readable deliverable into an owner-only file.
+            os.chmod(tmp, mode)
             os.replace(tmp, path)
     except Exception:
         if os.path.exists(tmp):
