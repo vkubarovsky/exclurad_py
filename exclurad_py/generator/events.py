@@ -62,6 +62,7 @@ from ..core.rc import rc_factor
 from .breit_wigner import DELTA_WIDTH as BW_DELTA, sample_mass, width as bw_width
 from .tail import TailSampler, choose_vmin, photon_at
 from .frames import assemble_event
+from ..core.constants import X0_CM
 from .fermi import (CONFIG, FermiSampler, flux_factor, flux_max,
                     split_deuteron, working_frame, M_D as _M_D)
 from .tables import RCTable
@@ -104,6 +105,39 @@ class Box:
                     t=list(self.t), phi=list(self.phi))
 
 
+def _resolve_X0(target, target_X0):
+    """Radiation length of the target, cm, and where the number came from.
+
+    The run card carries BOTH a material name and an optional explicit X0,
+    and they are not two ways of saying the same thing:
+
+        target_X0 > 0   the card states the number.  It wins, and `target`
+                        is then only a label for the sidecar -- which is the
+                        point, because a composite target (NH3 beads in
+                        liquid helium, packing fraction, cell geometry) has
+                        no X0 that belongs in a table of constants.
+        target_X0 == 0  take it from X0_CM.  A card that names LH2 or LD2 and
+                        ignores the second field is correct by construction,
+                        and that is the ordinary case.
+
+    An unknown material with no explicit X0 is an ERROR, never a quiet fall
+    back to hydrogen.  Falling back is the bug this field exists to fix: the
+    radiator charged every target -- deuterium included -- the X0 of LH2, and
+    nothing in the run said so.
+    """
+    if target_X0 and float(target_X0) > 0.0:
+        return float(target_X0), "card"
+    name = str(target or "LH2")
+    if name not in X0_CM:
+        raise ValueError(
+            "unknown target material %r and no explicit target_X0.\n"
+            "Known materials: %s.  A composite target (NH3, ND3, anything in "
+            "liquid helium) has no tabulated X0 -- state its effective value "
+            "in the card's target_X0 field, in cm, with the arithmetic in a "
+            "comment beside it." % (name, ", ".join(sorted(X0_CM))))
+    return float(X0_CM[name]), "table " + name
+
+
 class Generator:
     """Unweighted generator for one channel / model / beam energy."""
 
@@ -112,6 +146,7 @@ class Generator:
                  table_shape=(5, 5, 5, 8), tail_shape=(2, 2, 2, 2),
                  safety=1.6, cache=None, born_only=False, cuts=None,
                  v_min=None, maj_cache=None, itarg=0, vz=(0.0, 0.0),
+                 target="LH2", target_X0=0.0,
                  fermi="none", fermi_m_star_min=0.30, decay_fsr=False):
         """born_only=True: no radiative corrections at all.
 
@@ -140,7 +175,8 @@ class Generator:
         # этот счёт запретительный комментарий, exclugen.f90:28).
         self.itarg = int(itarg)
         self.vzmin, self.vzmax = float(vz[0]), float(vz[1])
-        self.X0_LH2 = 890.4      # радиационная длина жидкого водорода, см
+        self.target = str(target or "LH2")
+        self.X0_cm, self.X0_source = _resolve_X0(self.target, target_X0)
         self.BRAD = 4.0 / 3.0
         self._vz = 0.0           # вершина текущего события
         self.n_targ_retry = 0    # катастрофические потери, перерозыгрыш
@@ -863,7 +899,7 @@ class Generator:
         if not self.itarg or self.vzmax <= self.vzmin:
             self._E = self.Ebeam
             return True
-        bt = self.BRAD * (self._vz - self.vzmin) / self.X0_LH2
+        bt = self.BRAD * (self._vz - self.vzmin) / self.X0_cm
         if bt <= 1e-12:
             self._E = self.Ebeam
             return True
